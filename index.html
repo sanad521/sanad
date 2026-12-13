@@ -8,7 +8,7 @@
 <meta name="author" content="Sanad Ali - سند علي">
 <meta name="keywords" content="SANAD CYBER, سند, سند علي, Sanad Ali, الأمن الرقمي, تونس, sanad-cyber">
 <meta name="google-site-verification" content="TNbE8n4PekQur8O9-93yqq2kGKOHiiwPiRzpJGpIXUc" />
-<script src="https://cdn.counter.dev/script.js" data-id="f4579075-e6c3-49ee-affd-2a971af6a6c5" data-utcoffset="1"></script>
+<script src="https://cdn.counter.dev/script.js" data-id="99ab05ec-53a3-430f-a056-4d64530bade6" data-utcoffset="1"></script>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#0b0713;color:#e9e4ff}
@@ -196,35 +196,208 @@ var defaultNews = [
 {title:"نصيحة اليوم: فعّل المصادقة الثنائية الآن",tag:"أمان",img:"https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=800",text:"المصادقة الثنائية 2FA هي أقوى حماية لحسابك. حتى لو عرف الهاكر كلمة مرورك، لن يستطيع الدخول بدون هاتفك."},
 {title:"5 تطبيقات لازم تراجع صلاحياتها اليوم",tag:"علوم",img:"https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800",text:"راجع صلاحيات تطبيقاتك: هل لعبة تحتاج الكاميرا؟ هل آلة حاسبة تحتاج جهات الاتصال؟ امنع أي صلاحية غير منطقية."}
 ];
-function renderNews(){
-var feed=document.getElementById('newsFeed');feed.innerHTML='';
-var saved=[];try{saved=JSON.parse(localStorage.getItem('sanad_posts')||'[]');}catch(e){saved=[];}
-var all=saved.concat(defaultNews);
-for(var i=0;i<all.length;i++){var n=all[i];var div=document.createElement('div');div.className='news-card';var imgUrl=n.img||'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800';var shortText=n.text.substring(0,120)+'...';div.innerHTML='<img src="'+imgUrl+'"><div class="news-body"><span class="news-tag">'+(n.tag||'خبر')+'</span><div class="news-title">'+n.title+'</div><p class="news-text">'+shortText+'</p></div>';(function(item){div.onclick=function(){openModal(item);};})(n);feed.appendChild(div);}
+
+function isSafeImageUrl(url){
+if(!url)return false;
+try{
+var parsed=new URL(url);
+return parsed.protocol==='https:'||parsed.protocol==='http:';
+}catch(e){
+return false;
 }
+}
+
+function renderNews(){
+var feed=document.getElementById('newsFeed');
+feed.innerHTML='';
+var saved=[];
+try{saved=JSON.parse(localStorage.getItem('sanad_posts')||'[]');}catch(e){saved=[];}
+var all=saved.concat(defaultNews);
+for(var i=0;i<all.length;i++){
+var n=all[i];
+var div=document.createElement('div');
+div.className='news-card';
+
+var imgUrl=isSafeImageUrl(n.img)?n.img:'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800';
+var imgEl=document.createElement('img');
+imgEl.src=imgUrl;
+imgEl.alt=n.title||'خبر';
+
+var bodyEl=document.createElement('div');
+bodyEl.className='news-body';
+
+var tagEl=document.createElement('span');
+tagEl.className='news-tag';
+tagEl.textContent=n.tag||'خبر';
+
+var titleEl=document.createElement('div');
+titleEl.className='news-title';
+titleEl.textContent=n.title||'';
+
+var shortText=(n.text||'').substring(0,120)+'...';
+var textEl=document.createElement('p');
+textEl.className='news-text';
+textEl.textContent=shortText;
+
+bodyEl.appendChild(tagEl);
+bodyEl.appendChild(titleEl);
+bodyEl.appendChild(textEl);
+div.appendChild(imgEl);
+div.appendChild(bodyEl);
+
+(function(item){
+div.onclick=function(){openModal(item);};
+})(n);
+
+feed.appendChild(div);
+}
+}
+
 function addNewPost(){
 var t=document.getElementById('postTitle').value.trim();
 var tag=document.getElementById('postTag').value.trim()||'خبر';
 var img=document.getElementById('postImage').value.trim();
 var c=document.getElementById('postContent').value.trim();
 if(!t||!c){alert('اكتب العنوان والتفاصيل أولاً');return;}
-var saved=[];try{saved=JSON.parse(localStorage.getItem('sanad_posts')||'[]');}catch(e){saved=[];}
-saved.unshift({title:t,tag:tag,img:img,text:c});localStorage.setItem('sanad_posts',JSON.stringify(saved));
-document.getElementById('postTitle').value='';document.getElementById('postTag').value='';document.getElementById('postImage').value='';document.getElementById('postContent').value='';
-renderNews();alert('تم النشر بنجاح');
+var saved=[];
+try{saved=JSON.parse(localStorage.getItem('sanad_posts')||'[]');}catch(e){saved=[];}
+saved.unshift({title:t,tag:tag,img:img,text:c});
+localStorage.setItem('sanad_posts',JSON.stringify(saved));
+document.getElementById('postTitle').value='';
+document.getElementById('postTag').value='';
+document.getElementById('postImage').value='';
+document.getElementById('postContent').value='';
+renderNews();
+alert('تم النشر بنجاح');
 }
-function openModal(n){var imgUrl=n.img||'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800';document.getElementById('modalBody').innerHTML='<h2>'+n.title+'</h2><img src="'+imgUrl+'" style="width:100%;border-radius:10px;"><p style="line-height:1.9;margin-top:15px;">'+n.text+'</p>';document.getElementById('newsModal').style.display='block';}
+
+function openModal(n){
+var modalBody=document.getElementById('modalBody');
+modalBody.innerHTML='';
+
+var h2=document.createElement('h2');
+h2.style.marginTop='0';
+h2.textContent=n.title||'';
+
+var imgUrl=isSafeImageUrl(n.img)?n.img:'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800';
+var imgEl=document.createElement('img');
+imgEl.src=imgUrl;
+imgEl.alt=n.title||'خبر';
+imgEl.style.width='100%';
+imgEl.style.borderRadius='10px';
+
+var p=document.createElement('p');
+p.style.lineHeight='1.9';
+p.style.marginTop='15px';
+p.textContent=n.text||'';
+
+modalBody.appendChild(h2);
+modalBody.appendChild(imgEl);
+modalBody.appendChild(p);
+document.getElementById('newsModal').style.display='block';
+}
+
 function closeModal(){document.getElementById('newsModal').style.display='none';}
 function goTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
 function toggleTheme(){document.body.classList.toggle('light');}
-function toggleTip(btn){var item=btn.parentElement;var content=item.querySelector('.accordion-content');var isOpen=item.classList.contains('active');var all=document.querySelectorAll('.accordion-item');for(var i=0;i<all.length;i++){all[i].classList.remove('active');all[i].querySelector('.accordion-content').style.maxHeight=null;}if(!isOpen){item.classList.add('active');content.style.maxHeight=content.scrollHeight+'px';}}
-function toggleFaq(btn){var item=btn.parentElement;var ans=item.querySelector('.faq-answer');var isOpen=item.classList.contains('active');var all=document.querySelectorAll('.faq-item');for(var i=0;i<all.length;i++){all[i].classList.remove('active');all[i].querySelector('.faq-answer').style.maxHeight=null;}if(!isOpen){item.classList.add('active');ans.style.maxHeight=ans.scrollHeight+'px';}}
-function searchTips(){var q=document.getElementById('searchBox').value.toLowerCase();var tips=document.querySelectorAll('.tip');var count=0;for(var i=0;i<tips.length;i++){var txt=tips[i].textContent.toLowerCase();if(txt.indexOf(q)!==-1){tips[i].classList.remove('hidden');count++;}else{tips[i].classList.add('hidden');}}document.getElementById('tipCount').textContent=count;}
-function checkURL(){var url=document.getElementById('urlInput').value.trim().toLowerCase();var res=document.getElementById('urlResult');res.style.display='block';if(!url){res.className='url-result warning';res.textContent='اكتب رابط أولاً';return;}if(url.indexOf('faceboook')!==-1||url.indexOf('g00gle')!==-1||url.indexOf('.tk')!==-1){res.className='url-result danger';res.textContent='خطر! هذا الرابط مشبوه جداً. لا تدخل بياناتك فيه.';}else if(url.indexOf('https://')===0){res.className='url-result safe';res.textContent='يبدو آمناً مبدئياً. لكن دقق دائماً في اسم الموقع قبل إدخال بياناتك.';}else{res.className='url-result warning';res.textContent='انتبه! الرابط بدون https، لا تدخل فيه بيانات حساسة.';}}
-function updateChecklist(){var all=document.querySelectorAll('.chk-item');var checked=document.querySelectorAll('.chk-item:checked');var p=Math.round((checked.length/all.length)*100);document.getElementById('progressBar').style.width=p+'%';document.getElementById('progressText').textContent=p+'% مكتمل';}
-function checkQuiz(){var score=0;var qs=['q1','q2','q3'];for(var i=0;i<qs.length;i++){var sel=document.querySelector('input[name="'+qs[i]+'"]:checked');if(sel) score+=parseInt(sel.value);}var r=document.getElementById('quizResult');r.style.display='block';if(score===3) r.textContent='ممتاز! 3/3 أنت خبير أمني!';else if(score===2) r.textContent='جيد! 2/3 كمل تعلم مع SANAD CYBER';else r.textContent='حاول مرة أخرى، اقرأ النصائح فوق';}
-window.onscroll=function(){document.getElementById('backToTop').style.display=window.scrollY>300?'block':'none';};
-window.onclick=function(e){if(e.target.id==='newsModal') closeModal();};
+
+function toggleTip(btn){
+var item=btn.parentElement;
+var content=item.querySelector('.accordion-content');
+var isOpen=item.classList.contains('active');
+var all=document.querySelectorAll('.accordion-item');
+for(var i=0;i<all.length;i++){
+all[i].classList.remove('active');
+all[i].querySelector('.accordion-content').style.maxHeight=null;
+}
+if(!isOpen){
+item.classList.add('active');
+content.style.maxHeight=content.scrollHeight+'px';
+}
+}
+
+function toggleFaq(btn){
+var item=btn.parentElement;
+var ans=item.querySelector('.faq-answer');
+var isOpen=item.classList.contains('active');
+var all=document.querySelectorAll('.faq-item');
+for(var i=0;i<all.length;i++){
+all[i].classList.remove('active');
+all[i].querySelector('.faq-answer').style.maxHeight=null;
+}
+if(!isOpen){
+item.classList.add('active');
+ans.style.maxHeight=ans.scrollHeight+'px';
+}
+}
+
+function searchTips(){
+var q=document.getElementById('searchBox').value.toLowerCase();
+var tips=document.querySelectorAll('.tip');
+var count=0;
+for(var i=0;i<tips.length;i++){
+var txt=tips[i].textContent.toLowerCase();
+if(txt.indexOf(q)!==-1){
+tips[i].classList.remove('hidden');
+count++;
+}else{
+tips[i].classList.add('hidden');
+}
+}
+document.getElementById('tipCount').textContent=count;
+}
+
+function checkURL(){
+var url=document.getElementById('urlInput').value.trim().toLowerCase();
+var res=document.getElementById('urlResult');
+res.style.display='block';
+if(!url){
+res.className='url-result warning';
+res.textContent='اكتب رابط أولاً';
+return;
+}
+if(url.indexOf('faceboook')!==-1||url.indexOf('g00gle')!==-1||url.indexOf('.tk')!==-1){
+res.className='url-result danger';
+res.textContent='خطر! هذا الرابط مشبوه جداً. لا تدخل بياناتك فيه.';
+}else if(url.indexOf('https://')===0){
+res.className='url-result safe';
+res.textContent='يبدو آمناً مبدئياً. لكن دقق دائماً في اسم الموقع قبل إدخال بياناتك.';
+}else{
+res.className='url-result warning';
+res.textContent='انتبه! الرابط بدون https. لا تدخل فيه بيانات حساسة.';
+}
+}
+
+function updateChecklist(){
+var all=document.querySelectorAll('.chk-item');
+var checked=document.querySelectorAll('.chk-item:checked');
+var p=Math.round((checked.length/all.length)*100);
+document.getElementById('progressBar').style.width=p+'%';
+document.getElementById('progressText').textContent=p+'% مكتمل';
+}
+
+function checkQuiz(){
+var score=0;
+var qs=['q1','q2','q3'];
+for(var i=0;i<qs.length;i++){
+var sel=document.querySelector('input[name="'+qs[i]+'"]:checked');
+if(sel)score+=parseInt(sel.value,10);
+}
+var r=document.getElementById('quizResult');
+r.style.display='block';
+if(score===3)r.textContent='ممتاز! 3/3 أنت خبير أمني!';
+else if(score===2)r.textContent='جيد! 2/3 كمل تعلم مع SANAD CYBER';
+else r.textContent='حاول مرة أخرى، اقرأ النصائح فوق';
+}
+
+window.onscroll=function(){
+document.getElementById('backToTop').style.display=window.scrollY>300?'block':'none';
+};
+
+window.onclick=function(e){
+if(e.target.id==='newsModal')closeModal();
+};
+
 renderNews();
 </script>
 </body>
